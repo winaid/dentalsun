@@ -158,15 +158,16 @@ export const HOURS: { lunch: { start: string; end: string }; rows: HourRow[]; di
  *    1·3·5째 토요일은 원래 쉬는 날이지만 병원 그림에 휴진으로 적혀 있어 그대로 옮긴다.
  */
 export const MONTHLY_NOTICE = {
-  // 2026-11-04 병원 '11월 진료일정' 그림(팝업과 같은 것)에서 옮김 — 본부장 "아직 10월로 나와서 수정 부탁"
-  month: '2026-11',
-  title: '2026년 11월 진료일정',
-  image: '/img/notice/2026-11.webp',
-  width: 1021,
-  height: 1540,
+  // 2026-12-01 병원 '12월 진료일정' 그림(팝업과 같은 것)에서 옮김 — 본부장 "12월로 바꿔 주세요"
+  month: '2026-12',
+  title: '2026년 12월 진료일정',
+  image: '/img/notice/2026-12.webp',
+  width: 960,
+  height: 1448,
   items: [
-    { dates: '11월 7일 · 21일(토)', label: '휴진' },
-    { dates: '11월 14일 · 28일(토)', label: '정상진료 (10:00–14:00)' },
+    { dates: '12월 12일 · 26일(토)', label: '휴진' },
+    { dates: '12월 25일(금) 성탄절', label: '휴진' },
+    { dates: '12월 5일 · 19일(토)', label: '정상진료 (10:00–14:00)' },
     { dates: '매주 일요일', label: '정기휴진' },
     { dates: '매주 화 · 목', label: '야간진료 (21:00까지)' },
   ],
