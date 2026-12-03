@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { NAV } from '@/lib/nav';
 import { CLINIC, HOURS } from '@/lib/clinic';
 import { Sentences } from '@/components/ui';
+import { NAVER_BLOG } from '@/lib/seo';
 
 /**
  * 꼬리말 — 사업자 정보(의료광고 필수 표기)와 사이트 전역 내부 링크.
@@ -104,6 +105,8 @@ export function SiteFooter() {
           <p className="flex gap-4">
             <Link href="/privacy" className="hover:underline">개인정보처리방침</Link>
             <Link href="/faq" className="hover:underline">자주 묻는 질문</Link>
+            <Link href="/event" className="hover:underline">진행 중인 이벤트</Link>
+            <a href={NAVER_BLOG} target="_blank" rel="noopener" className="hover:underline">네이버 블로그 ↗</a>
             <span>© {new Date().getFullYear()} {CLINIC.nameEn}</span>
           </p>
         </div>

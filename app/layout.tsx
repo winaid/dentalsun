@@ -4,7 +4,7 @@ import { SiteFooter } from '@/components/SiteFooter';
 import { QuickMenu } from '@/components/QuickMenu';
 import { RevealScript } from '@/components/RevealScript';
 import { WrapGuard } from '@/components/WrapGuard';
-import { Analytics } from '@/components/Analytics';
+import { Analytics, NaverAnalyticsTags } from '@/components/Analytics';
 import { CLINIC } from '@/lib/clinic';
 import { metaDesc, SEARCH_SITE_NAME } from '@/lib/seo';
 
@@ -66,6 +66,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <QuickMenu />
         <RevealScript />
         <WrapGuard />
+        {/* 네이버 애널리틱스 — 공식 스크립트는 </body> 바로 앞(components/Analytics NaverAnalyticsTags) */}
+        <NaverAnalyticsTags />
       </body>
     </html>
   );

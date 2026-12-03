@@ -27,10 +27,10 @@ export default function PrivacyPage() {
               <h2 className="text-[1.15rem] font-bold text-ink">2. 보유 및 이용 기간</h2>
               <p>예약·상담 정보는 목적 달성 후 지체 없이 파기하며, 진료기록은 의료법이 정한 기간 동안 보관합니다.</p>
               <h2 className="text-[1.15rem] font-bold text-ink">3. 홈페이지 접속 정보</h2>
-              <p><Sentences text="이 홈페이지는 광고 추적 스크립트를 사용하지 않습니다. 유튜브 영상은 이용자가 재생 버튼을 누른 뒤에만 불러옵니다." /></p>
+              <p><Sentences text="이 홈페이지는 방문 통계를 위해 구글 애널리틱스와 네이버 애널리틱스를 사용합니다. 이 도구들은 쿠키로 방문한 쪽·머문 시간·들어온 경로 같은 통계만 모으며, 이름·연락처처럼 개인을 알아보는 정보는 모으지 않습니다. 브라우저 설정에서 쿠키 저장을 거부할 수 있습니다. 광고 추적 스크립트는 사용하지 않으며, 유튜브 영상은 이용자가 재생 버튼을 누른 뒤에만 불러옵니다." /></p>
               <h2 className="text-[1.15rem] font-bold text-ink">4. 문의</h2>
               <p>개인정보에 관한 문의는 {CLINIC.name}(전화 {CLINIC.phone})으로 연락 주시기 바랍니다.</p>
-              <p className="text-[15px] text-ink-muted">시행일: 2026년 9월 8일</p>
+              <p className="text-[15px] text-ink-muted">시행일: 2026년 9월 8일 · 개정: 2026년 12월 3일(방문 통계 도구 안내)</p>
             </div>
           </div>
         </section>

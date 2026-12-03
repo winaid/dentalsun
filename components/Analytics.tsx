@@ -8,6 +8,8 @@
  * ⚠️ /admin 은 세지 않는다(글·팝업 고치는 화면).
  * 화면에는 아무것도 그리지 않는다.
  */
+import { NaverAnalytics } from '@/components/NaverAnalytics';
+
 export const GA_ID = 'G-K2HRZCCKTE'; // 속성 properties/567032223 '광화문선치과' · 계정 accounts/418357985
 
 const LOAD = `if(!/^\\/admin/.test(location.pathname)){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config','${GA_ID}');var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${GA_ID}';document.head.appendChild(s);}`;
@@ -19,6 +21,24 @@ export function Analytics() {
     <>
       <script dangerouslySetInnerHTML={{ __html: LOAD }} />
       <script dangerouslySetInnerHTML={{ __html: CLICKS }} />
+    </>
+  );
+}
+
+/**
+ * 네이버 애널리틱스 — 2026-12-03 오너가 준 사이트 '광화문선치과'(발급 ID e286f6f0dcad9) 공식 코드 그대로, </body> 바로 앞.
+ * ⚠️ wcslog.js 를 async 로 받지 말 것 — 아래 줄이 먼저 돌아 wcs 가 없어 한 번도 안 센다(shop 10-19 에 겪음).
+ * ⚠️ /admin 은 세지 않는다(GA 와 같게). 사이트 안 이동은 components/NaverAnalytics 가 센다.
+ */
+const NAVER_WA = 'e286f6f0dcad9';
+const NAVER = `if(!/^\\/admin/.test(location.pathname)){if(!wcs_add) var wcs_add = {};wcs_add["wa"] = "${NAVER_WA}";if(window.wcs) {wcs_do();}}`;
+
+export function NaverAnalyticsTags() {
+  return (
+    <>
+      <script type="text/javascript" src="https://wcs.pstatic.net/wcslog.js" />
+      <script type="text/javascript" dangerouslySetInnerHTML={{ __html: NAVER }} />
+      <NaverAnalytics id={NAVER_WA} />
     </>
   );
 }

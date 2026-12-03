@@ -58,7 +58,7 @@ export function NoticePopup({ popups }: { popups: Popup[] }) {
   const perRow = `${n >= 2 ? 'wide2:[--n:2]' : ''} ${n >= 3 ? 'wide3:[--n:3]' : ''}`;
 
   return (
-    <div className="fixed inset-0 z-[90] overflow-y-auto overscroll-contain bg-black/45" onClick={() => setShown([])} data-lenis-prevent>
+    <div className="notice-popup fixed inset-0 z-[90] overflow-y-auto overscroll-contain bg-black/45" onClick={() => setShown([])} data-lenis-prevent>
       <div className="flex min-h-full items-center p-5">
       {/* 윗선을 맞춘다 — 그림 비율이 조금씩 달라도 나란히 놓인 팝업의 머리가 한 줄에 선다. */}
       <div className={`flex w-full items-start justify-center gap-5 [--n:1] ${perRow}`}>
