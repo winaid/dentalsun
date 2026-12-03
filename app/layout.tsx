@@ -4,6 +4,7 @@ import { SiteFooter } from '@/components/SiteFooter';
 import { QuickMenu } from '@/components/QuickMenu';
 import { RevealScript } from '@/components/RevealScript';
 import { WrapGuard } from '@/components/WrapGuard';
+import { Analytics } from '@/components/Analytics';
 import { CLINIC } from '@/lib/clinic';
 import { metaDesc, SEARCH_SITE_NAME } from '@/lib/seo';
 
@@ -53,6 +54,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             }}
           />
         </noscript>
+        {/* 방문·예약 버튼 집계(GA4 '광화문선치과', 2026-12-03) — components/Analytics 머리말 참조. 화면엔 아무것도 안 그림 */}
+        <Analytics />
       </head>
       <body className="pb-[72px] md:pb-0">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-brand-700 focus:px-5 focus:py-3 focus:text-white">
