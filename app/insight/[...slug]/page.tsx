@@ -4,6 +4,7 @@ import { DocPage } from '@/components/DocPage';
 import { ALL_DOCS, docByPath } from '@/lib/content';
 import { metaDesc, alt, og } from '@/lib/seo';
 import { figSize, figSrc } from '@/lib/docs';
+import { pageHero } from '@/lib/pageHero';
 
 /**
  * 진료 문서 — /insight/<허브>[/<세부>] 전부 여기서 나온다. 목록은 lib/content 의 ALL_DOCS.
@@ -20,7 +21,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const doc = docByPath(path);
   if (!doc) return {};
   const description = metaDesc(path, doc.description);
-  const hero = doc.hero ? figSize(doc.hero.key) : null;
+  /* 대표 사진 = 화면·구조화 데이터와 같은 사진(lib/pageHero) */
+  const fig = pageHero(doc);
+  const hero = fig ? figSize(fig.key) : null;
   return {
     title: doc.title,
     description,
@@ -30,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: doc.title,
       description,
       path,
-      images: doc.hero && hero ? [{ url: figSrc(doc.hero.key), width: hero.w, height: hero.h, alt: doc.hero.alt }] : undefined,
+      images: fig && hero ? [{ url: figSrc(fig.key), width: hero.w, height: hero.h, alt: fig.alt }] : undefined,
     }),
   };
 }

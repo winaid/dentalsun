@@ -17,6 +17,7 @@ import { WarrantyBand } from '@/components/WarrantyBand';
 import { BottomGuide } from '@/components/BottomGuide';
 import { MoreCards, moreFor, morePerRow } from '@/components/MoreCards';
 import { NAV } from '@/lib/nav';
+import { DOC_AI, pageHero } from '@/lib/pageHero';
 
 /* 일반진료 바로가기 목록 — 메뉴 '일반진료'와 같은 이름·순서(허브 + 여섯 갈래). 하위 쪽(심미보철·MTA 등)은 자기 갈래가 진하게 표시된다. */
 const GENERAL_NAV = NAV.find((n) => n.href === '/treatment/general');
@@ -42,33 +43,7 @@ const HUB_BG: Record<string, string> = {
   '/treatment/general': 'ai/wide-natural',
   '/insight': 'ai/wide-insight',
 };
-/** 문서 경로별 대표 AI 사진 — 원본 사진이 없거나 반복될 때 hero 로 쓴다. */
-const DOC_AI: Record<string, string> = {
-  '/treatment/implant': 'sun/surgery-loupe',
-  '/treatment/implant/navigation': 'orig/misc-nav-implant-set',
-  /* 2026-09-29 원장 피드백 11번: 이해가 잘 되는 이미지로 — 원장이 예로 든 이고운 첫 화면처럼 보철·임플란트가 한눈에 보이는 렌더 */
-  '/treatment/implant/full-arch': 'illust/fullarch-hero',
-  '/treatment/implant/uv': 'ai/implant-uv',
-  '/treatment/implant/prf': 'ai/implant-prf',
-  '/treatment/implant/warranty': 'ai/implant-warranty',
-  '/treatment/tmj': 'sun/tmj-explain-skull-2',
-  '/treatment/tmj/symptoms': 'ai/tmj-symptoms',
-  '/treatment/tmj/treatments': 'place/place04',
-  '/treatment/aesthetic': 'ai/aesthetic-hub',
-  '/treatment/aesthetic/prosthetics': 'ai/aesthetic-prosthetics',
-  '/treatment/aesthetic/whitening': 'ai/aesthetic-whitening',
-  '/treatment/insurance': 'ai/insurance-hub',
-  '/treatment/insurance/denture': 'ai/insurance-denture',
-  '/treatment/insurance/implant': 'ai/insurance-implant',
-  '/treatment/wisdom-tooth': 'orig/wisdom-doctor',
-  '/treatment/natural-tooth': 'orig/mta-hero',
-  '/treatment/natural-tooth/mta': 'orig/mta-hero',
-  '/treatment/natural-tooth/endosonic': 'orig/endo-handpiece',
-  '/treatment/painless': 'ai/painless-hub',
-  '/treatment/painless/anesthesia': 'orig/pain-nopain',
-  '/treatment/painless/airflow': 'fit/airflow-device',
-  '/insight': 'ai/insight-hub',
-};
+/* 문서 경로별 대표 AI 사진(DOC_AI)은 lib/pageHero 로 옮김 — 검색·공유 대표 사진(og:image)과 같은 표를 쓴다 */
 
 /** 허브 '세부 안내' 카드에만 쓰는 사진 — 쪽 자체의 대표 사진(검색용 이미지 정보)은 그대로 두고 카드 그림만 바꿀 때.
  *  2026-10-26 원장 PPT(261026) 7쪽 '06 뼈이식 상악동거상술 사진 교체' — CT 장비 사진 → 골이식재·상악동·임플란트가 한 그림에 나오는 도해
@@ -112,8 +87,7 @@ export function DocPage({ doc }: { doc: Doc }) {
   const related = (doc.related ?? []).map(docByPath).filter(Boolean) as Doc[];
   const more = isInsight ? null : moreFor(doc, cardPhoto);
   /* 대표 사진 — 쪽마다 다른 AI 정물을 우선 쓴다(원본 사진 24장이 서른 쪽에 반복되지 않게). 인사이트처럼 매핑이 없으면 문서가 지정한 사진. */
-  const heroKey = DOC_AI[doc.path] ?? doc.hero?.key;
-  const hero: Fig | undefined = heroKey ? { key: heroKey, alt: doc.hero?.alt ?? doc.title } : undefined;
+  const hero: Fig | undefined = pageHero(doc);
   const heroSize = hero ? figSize(hero.key) : null;
   const bandBg = HUB_BG[doc.hub] ?? 'ai/wide-clinic';
   /* ★ 첫 화면 배경은 폭 1200px 이상인 사진만 쓴다 — 작은 배너 조각을 전폭으로 늘리면 흐려진다(오너 지적).

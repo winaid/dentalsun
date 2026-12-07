@@ -67,6 +67,7 @@ import {
 } from '@/lib/content/tmjLanding';
 import { articleSchema, breadcrumbSchema, faqSchema, imageObjectSchema, itemListSchema, medicalWebPageSchema } from '@/lib/seo';
 import { CLINIC } from '@/lib/clinic';
+import { pageHero } from '@/lib/pageHero';
 
 /**
  * 턱관절 — 허브 1 + 하위 3쪽이 **이 한 화면**을 쓴다. 경로별로 보여 줄 구역을 VIEWS 에서 고른다.
@@ -407,7 +408,7 @@ export function TmjPage({ doc }: { doc: Doc }) {
   const trail = [{ name: '진료 안내', path: '/treatment' }, { name: doc.hubLabel, path: doc.hub }];
   if (!isHub) trail.push({ name: doc.title, path: doc.path });
   /* 대표 사진 — 허브는 오너 실사, 하위 쪽은 문서가 지정한 사진 */
-  const hero = isHub ? TMJ_HERO.fig : (doc.hero ?? TMJ_HERO.fig);
+  const hero = pageHero(doc) ?? TMJ_HERO.fig;
   const heroSize = figSize(hero.key);
   const first = (s: string) => s.split(/(?<=다\.)\s/)[0];
   const children = isHub ? docsOfHub(doc.hub) : [];

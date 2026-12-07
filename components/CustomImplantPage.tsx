@@ -41,6 +41,7 @@ import {
 } from '@/lib/content/customImplantLanding';
 import { articleSchema, breadcrumbSchema, faqSchema, imageObjectSchema, medicalWebPageSchema } from '@/lib/seo';
 import { CLINIC } from '@/lib/clinic';
+import { CUSTOM_IMPLANT_HERO } from '@/lib/pageHero';
 
 /**
  * 내비게이션 임플란트 · 맞춤 임플란트 전용 화면 — 한 파일, part 로 한 쪽씩 그린다.
@@ -56,7 +57,7 @@ import { CLINIC } from '@/lib/clinic';
  * ★ 도해(illust/*)는 글자 라벨이 가장자리에 있어 잘라 채우지 않는다 — 3:2 상자에 통째로(object-contain).
  */
 /** 첫 화면 배경 — 쪽마다 다른 사진(같은 사진 반복 금지) */
-const HERO_BG_OF = { navigation: 'place2/doctor-scan', custom: 'illust/custom-abutment-seal' } as const;
+const HERO_BG_OF = CUSTOM_IMPLANT_HERO; /* lib/pageHero — 검색·공유 대표 사진(og:image)과 같은 표 */
 
 /** 구역 머리 위 짧은 한글 라벨 — 옛 영문·숫자 장식 글자 자리(원장: 의미 있는 한글 소제목) */
 function Label({ children }: { children: ReactNode }) {
