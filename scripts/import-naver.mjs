@@ -39,6 +39,15 @@ const POSTS = [
   ['224147685214', 'notice', 'denture-vs-full-arch', '임플란트', '틀니와 풀아치 임플란트, 무엇이 다를까요? 치료 과정 총정리', 4, [11]],
   ['224060248093', 'notice', 'navigation-implant-accuracy', '임플란트', '내비게이션 임플란트, 0.1mm 의 오차가 왜 중요할까요?', 2],
   ['224058740151', 'notice', 'why-wait-after-extraction', '임플란트', '발치 즉시 임플란트 대신 4~5주를 기다리는 이유', 4],
+  /* 2026-12-07 본부장 "임상사례 붙인 것들 따로 섹션" — 09-11 이후 [임상사례] 8편. 제목은 원제에서 앞머리 지역명·꼬리표만 뗐다(낱말은 그대로 — 오너 "문구 바꾸지 마") */
+  ['224465793370', 'clinical', 'front-tooth-fracture-same-day-temporary', '임플란트', '앞니 파절 임플란트 치료 기간 부담 줄인 당일 임시치아 연결 과정'],
+  ['224442610933', 'clinical', 'loose-implant-abutment-fracture', '임플란트', '흔들리는 임플란트, 무조건 뽑아야 할까요? 어버트먼트 파절 치료'],
+  ['224440376311', 'clinical', 'molar-infection-sinus-lift-implant', '임플란트', '어금니 뿌리 끝 염증으로 잇몸뼈까지 녹았다면? 상악동 거상술을 동반한 임플란트 치료'],
+  ['224427092669', 'clinical', 'loose-bridge-to-implant', '임플란트', '어금니 브릿지가 흔들린다면? 브릿지 제거 후 임플란트 치료'],
+  ['224420743895', 'clinical', 'clenching-cracked-tooth', '턱관절', '이악물기가 심하면 치아도 깨질 수 있습니다. 보톡스와 깨진 치아 치료'],
+  ['224414850633', 'clinical', 'front-teeth-dark-gap-cavity', '자연치아', '앞니 사이가 까맣게 보인다면? 변색인 줄 알았던 앞니 충치 치료 사례'],
+  ['224414799915', 'clinical', 'worn-front-teeth-deep-bite-crown', '심미치료', '앞니가 심하게 닳았어요, 치아 마모와 과개교합 크라운 치료'],
+  ['224408337384', 'clinical', 'gum-abscess-save-tooth', '자연치아', '잇몸에 생긴 고름주머니, 결국 발치해야 할까요?'],
 ];
 
 const OUT_DIR = 'content/clinical';
@@ -51,7 +60,7 @@ const clean = (s) => s.replace(/[​﻿]/g, '').replace(/\s+/g, ' ').trim();
 
 /* 앞뒤 상투 구절 — 줄 단위로 버린다 */
 const DROP_LINE =
-  /안녕하세요|한자리|대표원장\s*양대일|양대일\s*대표원장|양대일\s*입니다|대표원장\s*입니다|진료 철학|안심할\s*수\s*있는 결과|바른 진료|치료한다는 원칙|^광화문\s*선치과(입니다)?[.!]?$|이벤트|참고해\s*주세요|감사합니다[.!]?$/;
+  /안녕하세요|한자리|대표원장\s*양대일|양대일\s*대표원장|양대일\s*입니다|대표원장\s*입니다|진료 철학|안심할\s*수\s*있는\s*(?:치료\s*)?결과|바른 진료|치료한다는 원칙|^광화문\s*선치과(입니다)?[.!]?$|이벤트|참고해\s*주세요|감사합니다[.!]?$/;
 /* 여기서부터는 꼬리(진료시간·전화·고지) — 그 뒤를 전부 버린다 */
 const TAIL = /월\s*수\s*금|10:00|본 게시글|의료법|대표전화|상담\s*문의|진료\s*시간|오시는\s*길|세종대로|주차|카카오|네이버\s*예약|톡톡|예약\s*문의|문의\s*주세요/;
 
@@ -183,7 +192,11 @@ async function importPost([id, kind, slug, category, title, cover, dropImages], 
           flush();
           continue;
         }
-        if (DROP_LINE.test(L.text)) continue;
+        if (DROP_LINE.test(L.text)) {
+          /* 뺀 줄은 기록에 남긴다 — 인사말·맺음말이 아닌 본문 문장이 빠지면 사람이 보고 되살린다(오너 "문구 바꾸지 마") */
+          console.log(`   [뺀 줄] ${L.text.slice(0, 120)}`);
+          continue;
+        }
         /* 소제목: 큰 글씨 한 줄, 또는 (굵은 글이 절반 미만인 글에서) 앞뒤가 빈 줄인 굵은 짧은 줄.
            굵은 문장 조각("…재발하면서", "…치아를")이 소제목이 되지 않게 조사·어미로 끝나는 줄은 제외 */
         const bare = L.text.replace(/^[“"'‘]+|[”"'’)]+$/g, '');
@@ -233,6 +246,7 @@ async function importPost([id, kind, slug, category, title, cover, dropImages], 
   const half = Math.floor(blocks.length * 0.5);
   const tailAt = blocks.findIndex((b, i) => i >= half && b.type !== 'img' && TAIL.test(b.text));
   const kept = tailAt > 0 ? blocks.slice(0, tailAt) : blocks;
+  if (tailAt > 0) for (const b of blocks.slice(tailAt)) if (b.text) console.log(`   [꼬리로 뺌] ${b.type} ${b.text.slice(0, 120)}`);
   /* 끝에 남은 구분선·빈 제목은 버린다 */
   while (kept.length && (kept[kept.length - 1].type === 'hr' || kept[kept.length - 1].type === 'h2' || kept[kept.length - 1].type === 'h3')) kept.pop();
 
@@ -302,6 +316,8 @@ const AUTO_CATEGORIES = ['치과치료'];
 /** 검색용으로 붙은 지역명·대괄호·군더더기를 뗀 제목 */
 export function cleanTitle(t) {
   let s = clean(t);
+  /* 2026-12-07 — '종로구 치과 …' 가 아래 지역명 표의 '종로' 에 먼저 걸려 '구 치과 …' 가 됐다. '○○구 치과'·'○○동치과' 처럼 띄어 쓴 꼴을 먼저 뗀다. */
+  s = s.replace(/^[가-힣0-9]{1,8}(?:구|동|역)\s?치과(?:추천)?\s*[,｜|:\-–—]*\s*/, '');
   /* 앞머리 지역명 — "광화문역 치과 ", "명동 치과 ", "광화문치과추천, ", "혜화치과, ", "을지로3가치과, ", "광화문 임플란트" 의 "광화문 " */
   const PLACE = '광화문역|광화문|서울시청역|시청역|시청|명동역|명동|경복궁역|경복궁|을지로입구역|을지로3가|을지로|혜화역|혜화|서대문역|서대문|종로3가|종로|종각역|종각|서울역|안국역|안국|서울';
   s = s.replace(new RegExp(`^(?:${PLACE})\\s*(?:치과추천|치과|역)?\\s*[,｜|:\\-–—]*\\s*`), '');
@@ -310,9 +326,10 @@ export function cleanTitle(t) {
   s = s.replace(/광화문\s*선치과에서\s*알려\s*드립니다\.?|광화문\s*선치과에서\s*알려\s*드리는\s*/g, '');
   s = s.replace(/\d+년\s*광화문\s*선치과,?\s*/g, '');
   s = s.replace(/\s*[｜|]\s*/g, ', ').replace(/\s+-\s+/g, ', ');
-  s = s.replace(/([?!])\s*,\s*/g, '$1 '); /* "다를까요?, 치료 과정" → "다를까요? 치료 과정" */
+  s = s.replace(/([?!.])\s*,\s*/g, '$1 '); /* "있습니다.｜보톡스" → "있습니다. 보톡스" */ /* "다를까요?, 치료 과정" → "다를까요? 치료 과정" */
   s = s.replace(/\(\d+\)\s*$/, '');
-  s = s.replace(/치명적일까요/g, '중요할까요').replace(/치명적/g, '중요한').replace(/고난도\s*/g, '');
+  /* 2026-12-07 오너 "가져오는 것에서 문구 바꾸지 마 — 원장님이 직접 승인하신 것" — 낱말 바꾸기(치명적→중요한, 고난도 삭제)는 뺐다.
+     제목은 앞머리 지역명·[임상 사례] 꼬리표만 떼고(기존 13편과 같은 꼴), 본문 문장은 손대지 않는다. */
   s = s.replace(/\s+/g, ' ').replace(/^[,\s]+|[,\s]+$/g, '').replace(/,\s*,/g, ',');
   return s;
 }
@@ -354,8 +371,10 @@ async function rssNewPosts(since) {
     const pub = new Date(get(it, 'pubDate'));
     if (isNaN(pub) || kst(pub).date < since) continue;
     const originalTitle = get(it, 'title');
+    /* 2026-12-07 본부장 "제목에 임상사례라고 붙인 것들은 따로 섹션으로" — 자동은 '사례·증례' 글만. 일반 홍보 글(지역명 제목)은 가져오지 않는다. */
+    if (!/사례|증례/.test(originalTitle)) continue;
     const title = cleanTitle(originalTitle);
-    out.push([id, /사례|증례/.test(originalTitle) ? 'clinical' : 'notice', `post-${id}`, guessCategory(originalTitle), title]);
+    out.push([id, 'clinical', `post-${id}`, guessCategory(originalTitle), title]);
   }
   return out;
 }

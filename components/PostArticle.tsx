@@ -22,7 +22,10 @@ export function PostArticle({
   note,
   sourceUrl,
   showCover = true,
+  related,
 }: {
+  /** 본문 아래 '관련 임상 사례' 카드 — 자동 글이 같은 치료의 임상 글(content/clinical)을 고른 것(2026-12-07) */
+  related?: { href: string; title: string; summary?: string; image?: string; imageAlt?: string };
   /** 대표 사진을 제목 아래 크게 — 임상 글은 표지가 본문 사진 중 하나라 두 번 나오지 않게 끈다 */
   showCover?: boolean;
   post: BlogPost;
@@ -67,6 +70,22 @@ export function PostArticle({
             )}
 
             <div className="blog-body mt-12 max-w-[42em]" dangerouslySetInnerHTML={{ __html: optimizeBodyImages(sentenceHtml(post.html), { eagerFirst: !showCover }) }} />
+
+            {related && (
+              <Link href={related.href} className="group mt-12 flex max-w-[42em] items-stretch gap-5 overflow-hidden rounded-2xl border border-hairline bg-canvas-2 p-4 transition-colors hover:border-sun-300 sm:p-5">
+                {related.image && (
+                  <span className="relative hidden aspect-[4/3] w-[150px] shrink-0 overflow-hidden rounded-xl bg-canvas sm:block">
+                    <Image src={related.image} alt={related.imageAlt ?? ''} fill sizes="150px" className="object-cover" />
+                  </span>
+                )}
+                <span className="flex min-w-0 flex-col justify-center">
+                  <span className="text-[13px] font-bold text-sun-700">관련 임상 사례</span>
+                  <span className="mt-1.5 text-[17px] font-bold leading-[1.45] text-ink group-hover:text-sun-700">{related.title}</span>
+                  {related.summary && <span className="mt-1.5 line-clamp-2 text-[14.5px] leading-[1.6] text-ink-muted">{related.summary}</span>}
+                  <span className="mt-2 text-[14px] font-semibold text-sun-700">사진과 함께 치료 과정 보기 →</span>
+                </span>
+              </Link>
+            )}
 
             {note && <p className="mt-10 max-w-[42em] rounded-xl bg-canvas-2 px-5 py-4 text-[15.5px] leading-[1.7] text-ink-muted"><Sentences text={`※ ${note}`} /></p>}
 

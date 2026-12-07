@@ -3,8 +3,8 @@ import { isAuthed } from '@/lib/adminAuth';
 import { autoDraft } from '@/lib/adminDraft';
 import { generateImage, composeImagePrompt } from '@/lib/adminImage';
 import { readClinicPrompt } from '@/lib/clinicPrompt';
-import { pickCover } from '@/lib/blogCovers';
-import { readAutoConfig, writeAutoConfig, listPostsMeta, nextAutoDate, planToday, todayKST, stripTitlePrefix, withTitlePrefix } from '@/lib/autoBlog';
+import { chooseMedia, keyOfSrc } from '@/lib/columnPhotos';
+import { readAutoConfig, writeAutoConfig, listPostsMeta, listClinicalMeta, nextAutoDate, planToday, todayKST, stripTitlePrefix, withTitlePrefix } from '@/lib/autoBlog';
 
 export const runtime = 'nodejs';
 /* ★ 2026-11-11 300 → 800(Vercel Pro 최대, GA). 11-10 '절대 문제 없도록' 보완(심의·고쳐 쓰기)으로 Gemini 호출이 최대 7번이 돼
@@ -106,10 +106,20 @@ export async function GET(req: Request) {
      *   분류에 맞고 최근 여덟 편이 안 쓴 것을 고른다. 새 파일을 만들지 않으므로 커밋에 그림이 늘지 않는다.
      */
     let imageAlt = d.imageAlt || '';
+    /*
+     * 2026-12-07 본부장 "콘텐츠를 조금 더 신경써 주면 — 블로그 내용을 사진과 함께": AI 사물 사진(blogCovers) 대신
+     * 병원 실사(lib/columnPhotos)에서 대표 1 + 본문 2 를 AI 가 소제목에 맞춰 고르고, 같은 치료의 임상 사례가 있으면 글 아래에 잇는다.
+     * 최근 여덟 편이 쓴 사진은 되도록 피한다. AI 가 실패하면 규칙(분류·최근 사용)으로 고른다.
+     */
+    let clinicalSlug: string | undefined;
     if (!image) {
-      const c = pickCover(d.category, posts.slice(0, 8).map((p) => p.image), slug);
-      image = c.src;
-      imageAlt = c.alt;
+      const recent = posts.slice(0, 8).flatMap((p) => [keyOfSrc(p.image), ...(p.images || []).map(keyOfSrc)]).filter(Boolean);
+      const media = await chooseMedia(gemini, d, await listClinicalMeta(token).catch(() => []), recent, slug);
+      image = media.image;
+      imageAlt = media.imageAlt;
+      images.push(...media.images);
+      clinicalSlug = media.clinical;
+      if (media.by === 'rule') r.fixes.push('사진을 AI 로 못 골라 분류 규칙으로 골랐습니다');
     }
     const json = {
       title: d.title,
@@ -120,6 +130,7 @@ export async function GET(req: Request) {
       image,
       imageAlt,
       ...(images.length ? { images } : {}),
+      ...(clinicalSlug ? { clinical: clinicalSlug } : {}),
       slug,
       html: d.html,
     };

@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 export const revalidate = 3600;
 import { CLINIC } from '@/lib/clinic';
 import { DOCTORS } from '@/lib/doctors';
-import { allPosts, publishedIso } from '@/lib/blog';
+import { allPosts, publishedIso, clinicalBySlug } from '@/lib/blog';
 import { allPostsMerged, postBySlugMerged, extractFaq } from '@/lib/insightFeed';
 import { docByPath, docsOfHub } from '@/lib/content';
 import { hubForCategory } from '@/lib/postHub';
@@ -66,6 +66,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   if (!post) notFound();
   /* 본문 끝 '자주 묻는 질문' 이 있으면 FAQPage 로도 낸다(중앙 글 문서 권고 — AI 검색이 질문·답을 그대로 읽는다). */
   const faq = extractFaq(post.html);
+  /* 관련 임상 사례 — 자동 글이 고른 content/clinical 글(2026-12-07). 그 글이 없어졌으면 카드도 없다. */
+  const rc = post.clinical ? clinicalBySlug(post.clinical) : undefined;
+  const related = rc ? { href: `/insight/clinical/${rc.slug}`, title: rc.title, summary: rc.summary, image: rc.image, imageAlt: rc.imageAlt } : undefined;
 
   /* 사이드바 — 이 글의 분류와 이어지는 진료 갈래(허브 + 하위 문서 넷), 다른 글 넷 */
   const hubPath = hubForCategory(post.category);
@@ -124,7 +127,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
       {/* ⚠️ pb — 없으면 '블로그 목록' 단추가 아래 예약 띠에 붙는다(2026-09-07 오너 지적). */}
       {/* 본문 화면은 components/PostArticle — 임상 글(/insight/clinical)과 같은 틀 */}
-      <PostArticle post={post} trail={trail.slice(1)} back={{ href: '/insight/blog', label: '블로그 목록' }} hubLinks={hubLinks} others={others} />
+      <PostArticle post={post} trail={trail.slice(1)} back={{ href: '/insight/blog', label: '블로그 목록' }} hubLinks={hubLinks} others={others} related={related} />
       <ContactBand />
     </>
   );

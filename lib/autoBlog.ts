@@ -74,18 +74,32 @@ export function withTitlePrefix(title: string, prefix?: string): string {
 }
 
 /** 저장소에 있는 글의 (date, title, summary, slug, image) — 크론이 다음 날짜·겹침 검사·대표 사진 고르기에 쓴다. */
-export async function listPostsMeta(token: string): Promise<Array<{ date: string; time?: string; title: string; summary?: string; slug: string; image?: string }>> {
+export type PostMeta = { date: string; time?: string; title: string; summary?: string; slug: string; image?: string; images?: string[] };
+export async function listPostsMeta(token: string): Promise<PostMeta[]> {
   const files = (await listDir(token, 'content/blog')).filter((f) => f.name.endsWith('.json'));
-  const out: Array<{ date: string; time?: string; title: string; summary?: string; slug: string; image?: string }> = [];
+  const out: PostMeta[] = [];
   for (const f of files) {
     try {
       const { text } = await readFile(token, f.path);
-      const j = JSON.parse(text) as { date?: string; time?: string; title?: string; summary?: string; slug?: string; image?: string };
+      const j = JSON.parse(text) as { date?: string; time?: string; title?: string; summary?: string; slug?: string; image?: string; images?: Array<{ src?: string }> };
       if (!j.title) continue;
-      out.push({ date: j.date || f.name.slice(0, 10), time: j.time, title: j.title, summary: j.summary, slug: j.slug || f.name.replace(/\.json$/, '').replace(/^\d{4}-\d{2}-\d{2}-/, ''), image: j.image });
+      out.push({ date: j.date || f.name.slice(0, 10), time: j.time, title: j.title, summary: j.summary, slug: j.slug || f.name.replace(/\.json$/, '').replace(/^\d{4}-\d{2}-\d{2}-/, ''), image: j.image, images: (j.images || []).map((i) => i.src || '').filter(Boolean) });
     } catch { /* 깨진 파일은 건너뛴다 */ }
   }
   return out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+
+/** 네이버에서 가져온 임상 글 목록(content/clinical) — 자동 글에 '관련 임상 사례' 를 붙일 때 고르는 후보 */
+export async function listClinicalMeta(token: string): Promise<Array<{ slug: string; title: string; summary?: string; category?: string; kind?: string }>> {
+  const files = (await listDir(token, 'content/clinical').catch(() => [])).filter((f) => f.name.endsWith('.json'));
+  const out: Array<{ slug: string; title: string; summary?: string; category?: string; kind?: string }> = [];
+  for (const f of files) {
+    try {
+      const j = JSON.parse((await readFile(token, f.path)).text) as { title?: string; summary?: string; category?: string; kind?: string; slug?: string };
+      if (j.title) out.push({ slug: j.slug || f.name.replace(/\.json$/, '').replace(/^\d{4}-\d{2}-\d{2}-/, ''), title: j.title, summary: j.summary, category: j.category, kind: j.kind });
+    } catch { /* 깨진 파일은 건너뛴다 */ }
+  }
+  return out;
 }
 
 export const todayKST = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);

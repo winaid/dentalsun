@@ -68,6 +68,8 @@ export interface BlogPost {
   kind?: 'clinical' | 'notice';
   sourceUrl?: string;
   originalTitle?: string;
+  /** 블로그 글 아래 '관련 임상 사례' — content/clinical 의 slug (2026-12-07 자동 글, lib/columnPhotos.chooseMedia) */
+  clinical?: string;
 }
 
 /**
@@ -113,7 +115,8 @@ export type BodyImage = { src: string; alt: string; w?: number; h?: number };
  * ⚠️ 경로는 /img/blog/ 안의 webp 만(바깥 주소를 그리지 않는다). 소제목이 없는 글은 문단을 고르게 나눠 그 뒤에.
  */
 export function withBodyImages(html: string, images: BodyImage[] | undefined): string {
-  const list = (images || []).filter((im) => /^\/img\/blog\/[a-z0-9-]+\.webp$/.test(im.src));
+  /* 2026-12-07 — 자동 글이 병원 실사(lib/columnPhotos)를 본문에 쓰므로 실사 폴더도 허용. 여전히 우리 public/img 안의 webp 만. */
+  const list = (images || []).filter((im) => /^\/img\/(blog|sun|orig|place|place2|equip)\/[a-z0-9-]+\.webp$/.test(im.src));
   if (!list.length) return html;
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const fig = (im: BodyImage) =>
@@ -211,6 +214,7 @@ function readPosts(dir: string, opts: { includeFuture?: boolean } = {}): BlogPos
       kind: p.kind === 'clinical' || p.kind === 'notice' ? p.kind : undefined,
       sourceUrl: p.sourceUrl && /^https:\/\/blog\.naver\.com\//.test(p.sourceUrl) ? p.sourceUrl : undefined,
       originalTitle: p.originalTitle,
+      clinical: typeof p.clinical === 'string' && /^[a-z0-9-]+$/.test(p.clinical) ? p.clinical : undefined,
     });
   }
 
