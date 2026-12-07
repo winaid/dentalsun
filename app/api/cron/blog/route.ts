@@ -4,7 +4,7 @@ import { autoDraft } from '@/lib/adminDraft';
 import { generateImage, composeImagePrompt } from '@/lib/adminImage';
 import { readClinicPrompt } from '@/lib/clinicPrompt';
 import { pickCover } from '@/lib/blogCovers';
-import { readAutoConfig, writeAutoConfig, listPostsMeta, nextAutoDate, todayKST, stripTitlePrefix, withTitlePrefix } from '@/lib/autoBlog';
+import { readAutoConfig, writeAutoConfig, listPostsMeta, nextAutoDate, planToday, todayKST, stripTitlePrefix, withTitlePrefix } from '@/lib/autoBlog';
 
 export const runtime = 'nodejs';
 /* ★ 2026-11-11 300 → 800(Vercel Pro 최대, GA). 11-10 '절대 문제 없도록' 보완(심의·고쳐 쓰기)으로 Gemini 호출이 최대 7번이 돼
@@ -42,8 +42,10 @@ export async function GET(req: Request) {
   if (!cfg.enabled && !force) return NextResponse.json({ ok: true, skipped: '꺼져 있음' });
 
   const posts = await listPostsMeta(token);
-  const next = nextAutoDate(posts, cfg.everyDays);
-  if (!next.due && !force) return NextResponse.json({ ok: true, skipped: `다음 글(${next.date})이 이미 예약돼 있음` });
+  /* 달마다 몫(monthlyQuota)이 있으면 그 규칙(평일만·몫 채우면 멈춤·하루 세 번 재시도)으로, 없으면 옛 everyDays 규칙으로 */
+  const plan = cfg.monthlyQuota ? planToday(posts, cfg) : null;
+  const next = plan ? { due: plan.due, date: plan.date } : nextAutoDate(posts, cfg.everyDays);
+  if (!next.due && !force) return NextResponse.json({ ok: true, skipped: plan ? plan.why : `다음 글(${next.date})이 이미 예약돼 있음` });
   /* force(시험) 인데 미래 글이 있으면 그 뒤에 잇는다 */
   const date = next.due ? next.date : new Date(new Date(`${next.date}T00:00:00Z`).getTime() + cfg.everyDays * 86400000).toISOString().slice(0, 10);
 

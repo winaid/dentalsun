@@ -22,6 +22,13 @@ export type AutoConfig = {
   titlePrefix?: string;
   /** 자동 글에 사진(OpenAI)을 만들지. false 면 만들지 않고 lib/blogCovers.ts 의 기존 사진을 쓴다. 없으면 만든다(예전 동작). */
   image?: boolean;
+  /**
+   * 평일(월~금)에만 쓴다 (2026-12-07 본부장 "칼럼 월 20건, 평일에 하루 한 건" — 정식 계약).
+   * 주말에는 쉬되, 남은 평일만으로 이번 달 몫(monthlyQuota)을 못 채울 때만 주말에도 쓴다.
+   */
+  weekdaysOnly?: boolean;
+  /** 한 달에 몇 편까지. 차면 그 달은 더 쓰지 않는다. 있으면 everyDays 대신 이 규칙(planToday)으로 날을 정한다. */
+  monthlyQuota?: number;
   /** 마지막으로 크론이 무엇을 했는지 — 관리자 화면에 보여 준다. */
   last?: { at: string; result: string };
 };
@@ -40,6 +47,8 @@ export async function readAutoConfig(token: string): Promise<AutoConfig> {
       time: /^\d{2}:\d{2}$/.test(j.time || '') ? (j.time as string) : '09:00',
       ...(typeof j.titlePrefix === 'string' && j.titlePrefix.trim() ? { titlePrefix: j.titlePrefix.trim() } : {}),
       ...(typeof j.image === 'boolean' ? { image: j.image } : {}),
+      ...(typeof j.weekdaysOnly === 'boolean' ? { weekdaysOnly: j.weekdaysOnly } : {}),
+      ...(Number(j.monthlyQuota) > 0 ? { monthlyQuota: Math.min(31, Math.round(Number(j.monthlyQuota))) } : {}),
       last: j.last,
     };
   } catch {
@@ -92,4 +101,37 @@ export function nextAutoDate(posts: Array<{ date: string }>, everyDays: number):
   if (latest > today) return { due: false, date: latest };
   const next = addDays(latest === '0000-00-00' ? today : latest, everyDays);
   return { due: true, date: next < today ? today : next };
+}
+
+/** 그 날짜(YYYY-MM-DD)가 토·일인지 */
+export const isWeekend = (iso: string) => [0, 6].includes(new Date(`${iso}T00:00:00Z`).getUTCDay());
+
+/** from 부터 그 달 마지막 날까지(둘 다 포함) 평일 수 */
+export function weekdaysLeft(from: string): number {
+  let n = 0;
+  for (let d = from; d.slice(0, 7) === from.slice(0, 7); d = addDays(d, 1)) if (!isWeekend(d)) n++;
+  return n;
+}
+
+/**
+ * 오늘 한 편을 써야 하는지 — 달마다 몫(monthlyQuota)을 채우는 규칙 (2026-12-07, 월 20편 계약).
+ *
+ * ★ 크론은 하루 세 번(00·03·06시 KST) 들어온다. 앞 번이 의료법 검사 등으로 건너뛰었으면 뒤 번이 다시 시도하고,
+ *   이미 오늘(또는 그 뒤) 날짜 글이 있으면 아무것도 하지 않는다 — 그래서 하루 한 편을 넘지 않는다.
+ * ★ 이번 달 글이 몫만큼 있으면 멈춘다. 평일만 쓰기(weekdaysOnly)면 주말엔 쉬되,
+ *   남은 평일(내일부터)로 남은 몫을 못 채우면 그 주말에도 쓴다.
+ */
+export function planToday(posts: Array<{ date: string }>, cfg: Pick<AutoConfig, 'monthlyQuota' | 'weekdaysOnly'>, today = todayKST()): { due: boolean; date: string; why: string; monthCount: number } {
+  const month = today.slice(0, 7);
+  const monthCount = posts.filter((p) => p.date.slice(0, 7) === month).length;
+  const quota = cfg.monthlyQuota ?? 31;
+  if (posts.some((p) => p.date >= today)) return { due: false, date: today, why: '오늘 글이 이미 있음', monthCount };
+  if (monthCount >= quota) return { due: false, date: today, why: `이번 달 ${monthCount}편 — 몫(${quota}편)을 채움`, monthCount };
+  if (cfg.weekdaysOnly && isWeekend(today)) {
+    const need = quota - monthCount;
+    const left = weekdaysLeft(addDays(today, 1));
+    if (left >= need) return { due: false, date: today, why: `주말 — 남은 평일 ${left}일로 남은 ${need}편을 채울 수 있음`, monthCount };
+    return { due: true, date: today, why: `주말이지만 남은 평일 ${left}일로 남은 ${need}편을 못 채워 씀`, monthCount };
+  }
+  return { due: true, date: today, why: '오늘 쓸 차례', monthCount };
 }

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isAuthed } from '@/lib/adminAuth';
 import { tokenFrom } from '@/lib/github';
-import { readAutoConfig, writeAutoConfig, listPostsMeta, nextAutoDate } from '@/lib/autoBlog';
+import { readAutoConfig, writeAutoConfig, listPostsMeta, nextAutoDate, planToday } from '@/lib/autoBlog';
 
 export const runtime = 'nodejs';
 
@@ -16,7 +16,9 @@ export async function GET(req: Request) {
   try {
     const cfg = await readAutoConfig(token);
     const posts = await listPostsMeta(token);
-    const next = nextAutoDate(posts, cfg.everyDays);
+    /* 달마다 몫이 있으면 크론과 같은 규칙(planToday)으로 보여 준다 */
+    const plan = cfg.monthlyQuota ? planToday(posts, cfg) : null;
+    const next = plan ? { due: plan.due, date: plan.date, why: plan.why, monthCount: plan.monthCount } : nextAutoDate(posts, cfg.everyDays);
     return NextResponse.json({ ok: true, config: cfg, next, cronReady: !!process.env.CRON_SECRET });
   } catch (e) {
     return NextResponse.json({ error: String(e).slice(0, 300) }, { status: 502 });

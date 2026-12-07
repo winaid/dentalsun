@@ -1,4 +1,4 @@
-import { CATEGORIES, siteContext, allowedPaths, clinicLine, callGeminiJson, clinicFacts, credentialText } from '@/lib/adminGemini';
+import { CATEGORIES, siteContext, allowedPaths, clinicLine, callGeminiJson, clinicFacts, credentialText, plainPainless } from '@/lib/adminGemini';
 import { CLINIC_PROMPT_DEFAULT, writingBlock, topicBlock, reviewKeepLine, cleanImageCount, type ClinicPrompt } from '@/lib/clinicPrompt';
 
 /**
@@ -162,10 +162,15 @@ function normalize(d: Draft): { draft: Draft; notes: string[]; hardFail?: string
     return text;
   });
   for (const [re, to] of GRAMMAR_FIX) html = html.replace(re, to);
+  /* '무통마취'·'무통 & 저자극 시스템' 같은 겹낱말은 풀어 쓴다(adminGemini.PAINLESS_PLAIN) — 남은 '무통' 은 그대로 의료법 검사에 걸린다 */
+  const plainHtml = plainPainless(html);
+  const title = plainPainless((d.title || '').trim());
+  const summary = plainPainless(d.summary || '');
+  if (plainHtml !== html || title !== (d.title || '').trim() || summary !== (d.summary || '')) notes.push("'무통' 이 든 말을 풀어 썼습니다");
+  html = plainHtml;
   const slug = (d.slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
   const category = CATEGORIES.includes(d.category) ? d.category : '';
-  const title = (d.title || '').trim();
-  return { draft: { ...d, title, html, slug, category }, notes };
+  return { draft: { ...d, title, summary, html, slug, category }, notes };
 }
 
 export function medlaw(d: Draft): { warnings: string[]; cautions: string[] } {
