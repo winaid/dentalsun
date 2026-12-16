@@ -287,7 +287,7 @@ export const HERO_COLLAGE: Record<string, HeroCollageSpec> = {
   },
   '/treatment/insurance/implant': {
     lines: ['1인당 평생 2개까지 적용되는', '{보험임플란트}'],
-    lead: '만 65세 이상이고 치아가 일부라도 남아 있다면, 평생 2개까지 보험이 적용됩니다. 보험 임플란트도 일반 임플란트와 같은 원칙으로 3D {CT 검사와 계획을 거쳐} 식립합니다.',
+    lead: '만 65세 이상이면 평생 2개까지 보험이 적용되며, 2027년 1월부터는 치아가 하나도 없어도 받으실 수 있습니다. 보험 임플란트도 일반 임플란트와 같은 원칙으로 3D {CT 검사와 계획을 거쳐} 식립합니다.',
     cardsLead: '보험임플란트 전에 알아 두실 점입니다.',
     cards: [
       { fig: { key: 'orig/denture-hero', alt: '확대경을 쓴 원장이 초록 드레이프를 덮은 환자를 진료하는 모습' }, shape: 'portrait' },
