@@ -34,6 +34,17 @@
       "enabled": true
     },
     {
+      "id": "2027-01-01-cal01",
+      "image": "/img/popup/2027-01-01-cal01.webp",
+      "width": 960,
+      "height": 1449,
+      "alt": "광화문 선치과 1월 진료일정 — 화·목 야간진료, 1월 1일 금요일과 2일·16일·30일 토요일 휴진, 일요일 정기휴진",
+      "start": "2027-01-01",
+      "end": "2027-01-31",
+      "link": "/visit",
+      "enabled": true
+    },
+    {
       "id": "2026-11-30-implant-winter",
       "image": "/img/popup/2026-11-30-implant-winter.webp",
       "width": 640,
