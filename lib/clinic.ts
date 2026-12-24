@@ -125,7 +125,7 @@ export const STATIONS = CLINIC.transit.reduce<Array<{ station: string; exit: str
  *   2·4째주 토요일 진료 · 일요일/공휴일 휴진 · 대체공휴일 정상진료
  *
  * ⚠️ 토요일은 **2·4째주** 진료(오너 확정 2026-09-09, 옛 홈페이지 진료시간 안내 "2, 4째주 토요일 진료합니다" 그대로).
- *    달마다 일정표(MONTHLY_NOTICE)로 다시 확인한다 — 월 일정이 우선.
+ *    달마다 일정표(lib/monthlyNotice.ts)로 다시 확인한다 — 월 일정이 우선.
  *    그래서 구조화 데이터(openingHoursSpecification)에는 토요일을 **넣지 않는다** — 지도가
  *    휴진 토요일에 '진료 중' 이라고 답하면 환자가 헛걸음한다.
  */
@@ -151,27 +151,6 @@ export const HOURS: { lunch: { start: string; end: string }; rows: HourRow[]; di
   ],
   closed: '일요일 · 공휴일 휴진 (대체공휴일 정상진료)',
 };
-
-/**
- * 이달의 진료 일정 — 기존 홈페이지 팝업(dentalsun.co.kr/img/10.jpg, 병원이 2026-09-29 올림)에서 옮김. VERIFIED.
- * ⚠️ 달이 바뀌면 이 표를 바꾼다. 지난 달 일정이 그대로 남으면 틀린 안내가 된다(2026-10-07 점검: 10월에 9월 일정이 9곳에 걸려 있었음).
- *    1·3·5째 토요일은 원래 쉬는 날이지만 병원 그림에 휴진으로 적혀 있어 그대로 옮긴다.
- */
-export const MONTHLY_NOTICE = {
-  // 2026-12-01 병원 '12월 진료일정' 그림(팝업과 같은 것)에서 옮김 — 본부장 "12월로 바꿔 주세요"
-  month: '2026-12',
-  title: '2026년 12월 진료일정',
-  image: '/img/notice/2026-12.webp',
-  width: 960,
-  height: 1448,
-  items: [
-    { dates: '12월 12일 · 26일(토)', label: '휴진' },
-    { dates: '12월 25일(금) 성탄절', label: '휴진' },
-    { dates: '12월 5일 · 19일(토)', label: '정상진료 (10:00–14:00)' },
-    { dates: '매주 일요일', label: '정기휴진' },
-    { dates: '매주 화 · 목', label: '야간진료 (21:00까지)' },
-  ],
-} as const;
 
 /**
  * 확인 안 된 값. 화면에도 스키마에도 나가지 않는다(verified: false 인 동안).

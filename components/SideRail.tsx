@@ -1,7 +1,9 @@
 import Image from 'next/image';
 import Link from '@/components/SiteLink';
 import { figSrc } from '@/lib/docs';
-import { CLINIC, HOURS, MONTHLY_NOTICE } from '@/lib/clinic';
+import { RailNotice } from '@/components/MonthlyNotice';
+import { CLINIC, HOURS } from '@/lib/clinic';
+import { noticeOf } from '@/lib/monthlyNotice';
 
 /**
  * 오른쪽 사이드바 카드 — 턱관절 화면(TmjPage)에서 쓰던 것을 블로그 글에서도 쓰려고 뽑았다(오너 2026-09-11:
@@ -42,18 +44,7 @@ export function ContactCard() {
         ))}
       </dl>
       <p className="mt-3 text-[13.5px] leading-[1.6] text-ink-muted">{HOURS.closed}</p>
-      {/* 이달 진료일정 — 날짜 | 내용 을 줄마다 표처럼(오너 2026-09-11: "줄바꿈 잘 해줘 표처럼"). 한 줄에 · 로 이어 붙였더니 어디서 끊기는지 안 보였다 */}
-      <div className="mt-4 rounded-xl bg-sun-50 px-4 py-3 text-[12.5px] leading-[1.6] text-sun-700">
-        <p className="font-bold">{MONTHLY_NOTICE.title}</p>
-        <dl className="mt-1.5 divide-y divide-sun-200/70">
-          {MONTHLY_NOTICE.items.map((it) => (
-            <div key={it.dates} className="flex items-baseline justify-between gap-3 py-1">
-              <dt className="shrink-0 font-semibold tabular-nums">{it.dates}</dt>
-              <dd className="text-right">{it.label}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+      <RailNotice initial={noticeOf()} />
       <div className="mt-4 grid grid-cols-2 gap-2">
         <a href={CLINIC.booking.naver} target="_blank" rel="noopener" className="btn-sun !px-3 !py-2.5 text-center text-[14px]">네이버 예약</a>
         <a href={CLINIC.phoneHref} className="btn-ghost !px-3 !py-2.5 text-center text-[14px]">전화하기</a>

@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { SiteHeader } from '@/components/SiteHeader';
 import { HeroCollage } from '@/components/HeroCollage';
 import { JsonLd } from '@/components/JsonLd';
 import { VisitMap } from '@/components/VisitMap';
+import { VisitNotice } from '@/components/MonthlyNotice';
 import { Breadcrumb, ContactBand, Figure, Sentences } from '@/components/ui';
-import { CLINIC, HOURS, MONTHLY_NOTICE, STATIONS } from '@/lib/clinic';
+import { CLINIC, HOURS, STATIONS } from '@/lib/clinic';
+import { noticeOf } from '@/lib/monthlyNotice';
 import { metaDesc, alt, breadcrumbSchema, medicalWebPageSchema, og } from '@/lib/seo';
 
 /** 처음 오시는 날의 순서 — 사진은 네이버 플레이스 실사(place2/). 대기실 사진은 거울의 다른 원장 이름을 지운 판 */
@@ -145,24 +146,9 @@ export default function VisitPage() {
         </section>
 
         <section className="section" id="notice">
-          <div className="wrap grid items-start gap-10 lg:grid-cols-[1fr_1.2fr]">
-            <div className="reveal">
-              <p className="eyebrow">MONTHLY SCHEDULE</p>
-              <h2 className="display-sm mt-4">{MONTHLY_NOTICE.title}</h2>
-              <p className="lead mt-4"><Sentences text="휴진일과 야간진료일을 확인하신 뒤 예약해 주세요. 명절 연휴 등으로 달마다 휴진일이 달라질 수 있습니다." /></p>
-              <ul className="mt-6 divide-y divide-hairline rounded-2xl border border-hairline bg-white">
-                {MONTHLY_NOTICE.items.map((it) => (
-                  <li key={it.dates} className="flex items-center justify-between px-5 py-3.5 text-[16px]">
-                    <span className="font-semibold text-ink">{it.dates}</span>
-                    <span className={`font-bold ${/휴진/.test(it.label) ? 'text-sun-600' : 'text-brand-700'}`}>{it.label}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="reveal mx-auto w-full max-w-[520px]">
-              <Image src={MONTHLY_NOTICE.image} alt={MONTHLY_NOTICE.title} width={MONTHLY_NOTICE.width} height={MONTHLY_NOTICE.height} sizes="(max-width: 1024px) 100vw, 520px" className="h-auto w-full rounded-2xl border border-hairline" />
-            </div>
-          </div>
+          <VisitNotice initial={noticeOf()}>
+            <p className="lead mt-4"><Sentences text="휴진일과 야간진료일을 확인하신 뒤 예약해 주세요. 명절 연휴 등으로 달마다 휴진일이 달라질 수 있습니다." /></p>
+          </VisitNotice>
         </section>
 
         <section className="section bg-canvas" id="contact">
